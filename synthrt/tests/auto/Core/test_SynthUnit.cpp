@@ -482,9 +482,14 @@ BOOST_AUTO_TEST_CASE(test_binding_wait_does_not_hold_the_load_mutex) {
 
 BOOST_AUTO_TEST_CASE(test_failed_prepared_import_validation_rolls_back_package_state) {
     TemporaryDirectory temporary;
-    const auto root = writePackage(temporary.path(), "root", "root", "1");
+    const auto root = writePackage(temporary.path(), "root", "root", "1", {}, "[]",
+                                   R"([{"role":"self","ref":":com.example.test/main"}])");
 
     auto unit = makeUnit();
+    const auto oldBindingCreate = bindingCreateCount;
+    const auto oldBindingActivate = bindingActivateCount;
+    const auto oldBindingClose = bindingCloseCount;
+    const auto oldBindingWait = bindingWaitCount;
     rejectPreparedImports = true;
     auto opened = unit.openPackage(root, srt::SynthUnit::Load);
     rejectPreparedImports = false;
@@ -493,6 +498,10 @@ BOOST_AUTO_TEST_CASE(test_failed_prepared_import_validation_rolls_back_package_s
     BOOST_CHECK(opened.error().code() == srt::Error::InvalidFormat);
     BOOST_CHECK(opened.error().toString().find("prepared contribution imports") !=
                 std::string::npos);
+    BOOST_CHECK_GE(bindingCreateCount - oldBindingCreate, 1);
+    BOOST_CHECK_EQUAL(bindingActivateCount - oldBindingActivate, 0);
+    BOOST_CHECK_EQUAL(bindingCloseCount - oldBindingClose, 0);
+    BOOST_CHECK_EQUAL(bindingWaitCount - oldBindingWait, 0);
     BOOST_CHECK(unit.loadedPackages().empty());
     BOOST_CHECK(unit.category(testCategoryName)->contributions().empty());
 }
