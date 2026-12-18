@@ -20,3 +20,4 @@ endif()
 
 add_auto_test(test_ScopedTimer.cpp onnxdriver_objects)
 add_auto_test(test_SessionSystem.cpp onnxdriver_objects)
+add_auto_test(test_OnnxDriverLogging.cpp onnxdriver_objects)
