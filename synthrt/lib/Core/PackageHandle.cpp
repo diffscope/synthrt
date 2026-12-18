@@ -39,12 +39,15 @@ namespace srt {
             invalidated.store(true, std::memory_order_release);
             loaded = false;
             synthUnit = nullptr;
-            // Close every binding and unregister the contribution before waiting. The lock is then
-            // released so a binding wait can use ordinary SynthUnit queries without deadlocking.
+            // Close every activated binding and unregister the contribution before waiting. The
+            // lock is then released so a binding wait can use ordinary SynthUnit queries without
+            // deadlocking. A binding that was never activated is destroyed with its Package and
+            // must not run the runtime close or wait path.
             for (const auto &categoryEntry : contributions) {
                 for (auto spec : categoryEntry.second) {
                     for (auto &import : spec->_impl->imports) {
-                        if (auto binding = import.binding()) {
+                        if (auto binding = import.binding();
+                            binding && binding->state() == ContribImportBinding::State::Active) {
                             binding->closeForUnload();
                             bindings.push_back(binding);
                         }
