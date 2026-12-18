@@ -2,7 +2,7 @@
 
 ## 背景
 
-`SYNTHRT_DECLARE_AS_METHODS` 给每个多态基类提供 `as<T>()`。它是 `static_cast`，正确性依赖调用方先比较对象携带的身份。debug 构建已经加了 `dynamic_cast` 断言，但那只在测试里兜底，release 仍然靠约定。
+`SYNTHRT_DECLARE_AS_METHODS` 给每个多态基类提供 `as<T>()`。它是 `static_cast`，正确性依赖调用方先比较对象携带的身份。debug 构建在非 Apple 平台已经加了 `dynamic_cast` 断言，但那只在测试里兜底，release 仍然靠约定。
 
 身份在每个家族里的形状并不一样：
 

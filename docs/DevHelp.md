@@ -472,7 +472,7 @@ dsinfer 把这几步合成 `dsinfer/plugins/CMakeLists.txt` 里的 `dsinfer_add_
 
 ### 7.3 类型化 payload 与 `as<T>()`
 
-`as<T>()` 是静态转换，debug 构建会附加动态类型断言。正确用法是先检查身份，再转换：
+`as<T>()` 是静态转换，非 Apple 平台的 debug 构建会附加动态类型断言。Apple 平台因插件 dylib 的隐藏类型信息无法可靠执行 `dynamic_cast`，只保留调用方的身份检查。正确用法是先检查身份，再转换：
 
 ```cpp
 if (spec.triplet() != MyApi::Onnx::Triplet) {
