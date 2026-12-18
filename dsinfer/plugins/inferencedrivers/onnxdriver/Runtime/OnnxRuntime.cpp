@@ -34,23 +34,7 @@ namespace ds::onnxdriver {
 
         void ortLog(void *, OrtLoggingLevel severity, const char *, const char *,
                     const char *codeLocation, const char *message) {
-            switch (severity) {
-                case ORT_LOGGING_LEVEL_VERBOSE:
-                    g_log.srtDebug("[%1] %2", codeLocation, message);
-                    break;
-                case ORT_LOGGING_LEVEL_WARNING:
-                    g_log.srtWarning("[%1] %2", codeLocation, message);
-                    break;
-                case ORT_LOGGING_LEVEL_ERROR:
-                    g_log.srtCritical("[%1] %2", codeLocation, message);
-                    break;
-                case ORT_LOGGING_LEVEL_FATAL:
-                    g_log.srtFatal("[%1] %2", codeLocation, message);
-                    break;
-                default:
-                    g_log.srtInfo("[%1] %2", codeLocation, message);
-                    break;
-            }
+            logOrtMessage(severity, codeLocation, message);
         }
 
     }
