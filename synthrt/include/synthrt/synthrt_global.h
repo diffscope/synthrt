@@ -20,11 +20,19 @@
 
 // The downcast helpers below are a static_cast, because the caller has already compared the
 // contract carried by the object. A derived class that states the contract of another class would
-// pass that comparison and make the cast undefined behavior, so a debug build verifies the dynamic
-// type as well. A build without RTTI keeps the contract comparison as its only guard.
+// pass that comparison and make the cast undefined behavior, so a debug build with RTTI on
+// non-Apple platforms verifies the dynamic type as well. A build without RTTI and an Apple build
+// keep the contract comparison as their only guard.
 #if defined(_CPPRTTI) || defined(__GXX_RTTI) || defined(__cpp_rtti)
-#  define SYNTHRT_DETAIL_ASSERT_DYNAMIC_TYPE(Type)                                                 \
-      assert(dynamic_cast<const Type *>(this) != nullptr)
+#  if defined(__APPLE__)
+// Apple's libc++abi compares type_info by name pointer, and the header-only API classes are
+// hidden, so dynamic_cast cannot match types across plugin dylibs. Skip the check on Apple
+// instead of reporting false failures.
+#    define SYNTHRT_DETAIL_ASSERT_DYNAMIC_TYPE(Type) static_cast<void>(0)
+#  else
+#    define SYNTHRT_DETAIL_ASSERT_DYNAMIC_TYPE(Type)                                               \
+        assert(dynamic_cast<const Type *>(this) != nullptr)
+#  endif
 #else
 #  define SYNTHRT_DETAIL_ASSERT_DYNAMIC_TYPE(Type) static_cast<void>(0)
 #endif

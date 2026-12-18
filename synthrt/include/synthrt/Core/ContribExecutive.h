@@ -74,7 +74,7 @@ namespace srt {
         /// Casts this executive to a contract specific type.
         ///
         /// The cast is a static_cast. A debug build with RTTI also asserts that the dynamic type
-        /// matches.
+        /// matches, except on Apple platforms.
         ///
         /// \warning The caller must establish the dynamic type from the contribution contract and
         /// provider agreement before calling this function. Passing another derived type results
@@ -126,7 +126,7 @@ namespace srt {
         ///
         /// \warning Returning another dynamic type violates the provider ABI and results in
         /// undefined behavior when the caller performs the contract defined downcast. A debug
-        /// build with RTTI asserts that the dynamic type matches.
+        /// build with RTTI asserts that the dynamic type matches, except on Apple platforms.
         virtual Expected<std::unique_ptr<ContribExecutive>>
             create(const ContribRuntimeOptions &runtimeOptions) = 0;
 
